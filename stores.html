@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./styles/storers.css">
+    <title>GoOut | المتاجر</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+ 
+</head>
+<body data-theme="dark">
+
+    <aside class="sidebar" id="sidebar">
+        <div style="padding: 30px; font-size: 22px; font-weight: bold; color: var(--accent);">GoOut Admin</div>
+        <nav style="flex: 1;">
+            <a href="home.html" class="nav-item">🏠 الرئيسية</a>
+            <a href="stores.html" class="nav-item active">🏪 المتاجر</a>
+            <a href="categories.html" class="nav-item">📂 التصنيفات</a>
+            <a href="offers.html" class="nav-item">🎫 العروض</a>
+            <a href="finance.html" class="nav-item">💰 المالية</a>
+        </nav>
+        <div id="sidebar-profile" style="padding: 20px; border-top: 1px solid var(--border);">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <img id="u-img" src="" class="user-avatar">
+                <div id="u-name" style="font-weight: bold; font-size: 13px;">جاري التحميل...</div>
+            </div>
+            <button onclick="logout()" style="width: 100%; margin-top: 10px; background: none; border: 1px solid #ef4444; color: #ef4444; padding: 5px; border-radius: 8px; cursor: pointer;">خروج</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <button onclick="document.getElementById('sidebar').classList.toggle('open')" style="background:none; border:1px solid var(--border); color:var(--text); padding:8px; border-radius:8px; cursor:pointer;">☰</button>
+            <h3 id="page-title">إدارة المتاجر (المعاينة)</h3>
+            <button onclick="toggleTheme()" style="background:var(--card); border:1px solid var(--border); color:var(--text); padding:8px 15px; border-radius:8px; cursor:pointer;">🌙 / ☀️</button>
+        </header>
+
+        <section class="dashboard-page">
+            <div class="kpi-card">
+                <div style="opacity: 0.6; font-size: 14px;">إجمالي المتاجر الحالية</div>
+                <div id="total-count" style="font-size: 36px; font-weight: bold; margin-top: 10px; color: var(--accent);">0</div>
+            </div>
+
+            <div class="chart-wrapper">
+                <h3 style="margin-top: 0; font-size: 16px;">📈 معدل نمو المتاجر (شهري)</h3>
+                <canvas id="growthChart"></canvas>
+            </div>
+
+            <div class="table-card">
+                <table>
+                    <thead>
+                        <tr><th>اسم المتجر</th><th>المالك</th><th>المدينة/المكان</th><th>إجراء</th></tr>
+                    </thead>
+                    <tbody id="full-stores-table">
+                        <tr><td colspan="4" style="text-align:center;">جاري جلب البيانات...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="app_hub.js"></script>
+    <script>
+        const API_BASE = "https://gooutegypt.mo-sayed.site/api";
+        const TOKEN = localStorage.getItem('admin_token');
+
+        function toggleTheme() {
+            const t = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+            document.body.dataset.theme = t;
+            localStorage.setItem('theme', t);
+        }
+
+        window.onload = async () => {
+            document.body.dataset.theme = localStorage.getItem('theme') || 'dark';
+            
+            const user = JSON.parse(localStorage.getItem('user_info'));
+            const role = localStorage.getItem('role');
+
+            if (user) {
+                document.getElementById('u-img').src = user.picture;
+                document.getElementById('u-name').innerText = user.name;
+            }
+
+            // الربط الحقيقي بناءً على الصلاحيات والـ Token
+            if (role === 'admin' && TOKEN) {
+                document.getElementById('page-title').innerText = "إدارة المتاجر الحقيقية (Admin)";
+                await fetchStoresFromAPI();
+            } else {
+                const dummyData = (typeof SHARED_DATA !== 'undefined') ? SHARED_DATA.stores : [];
+                renderStores(dummyData, false);
+            }
+        };
+
+        async function fetchStoresFromAPI() {
+            try {
+                // استخدام الـ API الحقيقي لجلب المستخدمين (الذين لديهم متاجر) بناءً على Postman
+                const response = await fetch(`${API_BASE}/admin/users`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Authorization': `Bearer ${TOKEN}`
+                    }
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    renderStores(result.data || result, true);
+                } else {
+                    throw new Error("فشل الـ API");
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                if (typeof SHARED_DATA !== 'undefined') renderStores(SHARED_DATA.stores, false);
+            }
+        }
+
+        function renderStores(list, isReal) {
+            document.getElementById('total-count').innerText = list.length;
+
+            const tbody = document.getElementById('full-stores-table');
+            tbody.innerHTML = list.map(item => `
+                <tr>
+                    <td><strong>${isReal ? (item.store_name || "متجر جديد") : item.store_name}</strong></td>
+                    <td>${item.name}</td>
+                    <td>${isReal ? (item.address || "غير محدد") : item.city}</td>
+                    <td><button onclick="goDetails(${item.id})" class="btn-details">عرض التفاصيل</button></td>
+                </tr>
+            `).join('');
+
+            initGrowthChart(list.length);
+        }
+
+        function goDetails(id) {
+            localStorage.setItem('selected_store_id', id);
+            window.location.href = './store-details.html';
+        }
+
+        function initGrowthChart(count) {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr'],
+                    datasets: [{ 
+                        label: 'عدد المتاجر', 
+                        data: [count / 3, count / 2, count / 1.5, count], 
+                        borderColor: '#6366f1', 
+                        fill: true, 
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)', 
+                        tension: 0.4 
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+    </script>
+</body>
+</html>

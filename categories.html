@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+           <link rel="stylesheet" href="./styles/cas.css">
+    <title>إدارة التصنيفات | GoOut</title>
+   
+</head>
+<body data-theme="dark">
+
+    <aside class="sidebar" id="sidebar">
+        <div style="padding: 25px; font-size: 20px; font-weight: bold; color: var(--accent); border-bottom: 1px solid var(--border);">GoOut Admin</div>
+        <nav style="flex: 1; margin-top: 15px;">
+            <a href="home.html" class="nav-item">🏠 الرئيسية</a>
+            <a href="stores.html" class="nav-item">🏪 المتاجر</a>
+            <a href="categories.html" class="nav-item active">📂 التصنيفات</a>
+            <a href="offers.html" class="nav-item">🎫 العروض</a>
+            <a href="finance.html" class="nav-item">💰 المالية</a>
+        </nav>
+        <div id="sidebar-profile" style="padding: 20px; border-top: 1px solid var(--border);">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <img id="u-img" src="" style="width: 40px; height: 40px; border-radius: 50%;">
+                <div id="u-name" style="font-size: 12px; font-weight: bold;">جاري التحميل...</div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+            <h3 id="header-status">📂 التصنيفات</h3>
+            <div style="display: flex; gap: 10px;">
+                <button class="admin-only" id="add-cat-btn" onclick="alert('فتح نافذة إضافة تصنيف (FormData)')">+ إضافة</button>
+                <button onclick="toggleTheme()" style="background:var(--card); border:1px solid var(--border); color:var(--text); padding:10px; border-radius:10px; cursor:pointer;">🌓</button>
+            </div>
+        </header>
+
+        <section class="page-body">
+            <div class="grid-cats" id="cat-grid-container">
+                </div>
+        </section>
+    </main>
+
+<script src="app_hub.js"></script>
+<script>
+    // 1. عناوين الـ API من ملف Postman
+    const API_CONFIG = {
+        BASE_URL: "https://gooutegypt.mo-sayed.site/api",
+        GET_CATS: "/admin/categories",
+        GET_STORES: "/admin/users" // لجلب المتاجر وربطها بالتصنيفات
+    };
+
+    function toggleTheme() {
+        const t = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.body.dataset.theme = t;
+        localStorage.setItem('theme', t);
+    }
+
+    window.onload = async () => {
+        document.body.dataset.theme = localStorage.getItem('theme') || 'dark';
+        const user = JSON.parse(localStorage.getItem('user_info'));
+        const role = localStorage.getItem('role');
+        const token = localStorage.getItem('admin_token');
+
+        if(user) {
+            document.getElementById('u-img').src = user.picture;
+            document.getElementById('u-name').innerText = user.name;
+        }
+
+        // لو أدمن حقيقي، نستخدم الـ API
+        if (role === 'admin' && token) {
+            document.getElementById('add-cat-btn').style.display = 'block';
+            document.getElementById('header-status').innerText = "إدارة التصنيفات (Live API)";
+            await fetchCategoriesReal(token);
+        } else {
+            // بيانات وهمية موحدة لـ User
+            renderCategories(SHARED_DATA.categories, SHARED_DATA.stores, false);
+        }
+    };
+
+    async function fetchCategoriesReal(token) {
+        try {
+            // جلب التصنيفات الحقيقية
+            const resCat = await fetch(API_CONFIG.BASE_URL + API_CONFIG.GET_CATS, {
+                headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${token}` }
+            });
+            const categories = await resCat.json();
+
+            // جلب المتاجر الحقيقية لربطها
+            const resStores = await fetch(API_CONFIG.BASE_URL + API_CONFIG.GET_STORES, {
+                headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${token}` }
+            });
+            const stores = await resStores.json();
+
+            renderCategories(categories.data || categories, stores.data || stores, true);
+        } catch (e) {
+            renderCategories(SHARED_DATA.categories, SHARED_DATA.stores, false);
+        }
+    }
+
+    function renderCategories(cats, stores, isReal) {
+        const container = document.getElementById('cat-grid-container');
+        
+        container.innerHTML = cats.map(cat => {
+            // فلترة المحلات التي تنتمي لهذا القسم بالتحديد لضمان الربط
+            const myStores = stores.filter(s => s.category_id == cat.id || s.category == cat.name);
+            const storesNames = myStores.length > 0 
+                ? myStores.map(s => s.store_name || s.name).slice(0, 3).join(' ، ') 
+                : "لا توجد محلات حالياً";
+
+            return `
+                <div class="cat-card">
+                    <div class="cat-icon-box">${cat.icon || '📂'}</div>
+                    <h3 style="margin: 0;">${cat.name}</h3>
+                    <p style="font-size: 12px; opacity: 0.6; margin-top: 5px;">${isReal ? 'بيانات حقيقية من السيرفر' : 'معاينة وهمية'}</p>
+                    
+                    <div class="store-list-box">
+                        <strong style="color: var(--accent); display: block; margin-bottom: 5px;">أبرز المحلات:</strong>
+                        ${storesNames}
+                        ${myStores.length > 3 ? ' ...وغيرهم' : ''}
+                    </div>
+
+                    <button onclick="localStorage.setItem('filter_cat', ${cat.id}); window.location.href='stores.html'" 
+                        style="width: 100%; margin-top: 15px; background: none; border: 1px solid var(--accent); color: var(--accent); padding: 8px; border-radius: 8px; cursor: pointer; font-weight: bold;">
+                        إدارة محلات القسم (${myStores.length})
+                    </button>
+                </div>
+            `;
+        }).join('');
+    }
+</script>
+</body>
+</html>

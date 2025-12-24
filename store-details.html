@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <link rel="stylesheet" href="./styles/stor.css">
+    <title>تحليل المتجر | لوحة التحكم</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+<body data-theme="dark">
+
+<div class="container">
+    <header class="header-top">
+        <button class="btn-back" onclick="window.location.href='stores.html'">🔙 العودة للمتاجر</button>
+        <button onclick="toggleTheme()" style="background:var(--card); color:var(--text); border:1px solid rgba(255,255,255,0.1); padding:10px 20px; border-radius:12px; cursor:pointer;">🌙 / ☀️</button>
+    </header>
+
+    <div class="profile-card">
+        <img id="display-logo" src="https://images.unsplash.com/photo-1534723452862-4c874018d66d?w=400" class="store-logo">
+        <div style="flex: 1;">
+            <h1 id="display-name" style="margin:0;">تحميل...</h1>
+            <p id="display-owner" style="margin:5px 0; opacity:0.7;"></p>
+            
+            <div class="admin-controls" id="admin-area">
+                <button class="btn-ctrl btn-edit" onclick="adminOnly('تعديل الصورة والبيانات')">✏️ تعديل</button>
+                <button class="btn-ctrl btn-block" onclick="handleBlockAction()">🚫 حظر المتجر</button>
+                <button class="btn-ctrl btn-delete" onclick="adminOnly('حذف المتجر نهائياً')">🗑️ حذف</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-grid">
+        <div class="info-box"><label>تاريخ الانضمام</label><span id="d-date">2024-04-10</span></div>
+        <div class="info-box"><label>نظام الاشتراك</label><span id="d-plan">عمولة 10%</span></div>
+        <div class="info-box"><label>إعلانات الشهر</label><span id="d-ads">28 إعلان</span></div>
+        <div class="info-box"><label>مبيعات المتجر</label><span id="d-sales">9,400 ج.م</span></div>
+        <div class="info-box"><label>حقك المالي (العمولة)</label><span id="d-cut" style="color: #10b981;">940 ج.م</span></div>
+    </div>
+
+    <div class="charts-section">
+        <div class="chart-wrapper">
+            <h3 style="margin:0 0 10px 0; font-size:14px;">📈 نشاط المبيعات الأسبوعي</h3>
+            <canvas id="salesChart"></canvas>
+        </div>
+        <div class="chart-wrapper">
+            <h3 style="margin:0 0 10px 0; font-size:14px;">📊 توزيع الأداء</h3>
+            <canvas id="performanceChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="app_hub.js"></script>
+<script>
+    const API_BASE = "https://gooutegypt.mo-sayed.site/api/admin";
+
+    window.onload = () => {
+        // 1. الثيم
+        document.body.dataset.theme = localStorage.getItem('theme') || 'dark';
+        
+        // 2. التحقق من الرتبة
+        const role = localStorage.getItem('role');
+        // ملاحظة: الأزرار ظاهرة دائماً لكن الوظيفة هي التي تمنع الـ User
+
+        // 3. تحميل البيانات من SHARED_DATA
+        const storeId = localStorage.getItem('selected_store_id');
+        const store = (typeof SHARED_DATA !== 'undefined') ? SHARED_DATA.stores.find(s => s.id == storeId) : null;
+
+        if (store) {
+            document.getElementById('display-name').innerText = store.store_name;
+            document.getElementById('display-owner').innerText = "المالك: " + store.name;
+        }
+
+        initCharts();
+    };
+
+    // دالة الحظر الذكية
+    function handleBlockAction() {
+        const role = localStorage.getItem('role');
+        if (role !== 'admin') {
+            alert("❌ عفواً! خاصية الحظر متاحة للمديرين فقط. حسابك حالياً 'مستعرض'.");
+        } else {
+            if (confirm("هل تريد حظر هذا المتجر ومنعه من نشر إعلانات؟")) {
+                alert("🔒 تم إرسال طلب الحظر للسيرفر بنجاح.");
+                // هنا نداء الـ API: fetch(`${API_BASE}/block/${id}`)
+            }
+        }
+    }
+
+    // دالة المنع العام
+    function adminOnly(action) {
+        const role = localStorage.getItem('role');
+        if (role !== 'admin') {
+            alert(`🚫 لا تملك صلاحية لـ ${action}.`);
+        } else {
+            alert(`✅ جاري تنفيذ: ${action}`);
+        }
+    }
+
+    function initCharts() {
+        // الرسم البياني المتجاوب 1
+        new Chart(document.getElementById('salesChart'), {
+            type: 'line',
+            data: {
+                labels: ['أسبوع 1', 'أسبوع 2', 'أسبوع 3', 'أسبوع 4'],
+                datasets: [{ 
+                    label: 'المبيعات', 
+                    data: [1500, 3000, 2200, 4500], 
+                    borderColor: '#6366f1', 
+                    fill: true, 
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    tension: 0.4 
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // الرسم البياني المتجاوب 2
+        new Chart(document.getElementById('performanceChart'), {
+            type: 'bar',
+            data: {
+                labels: ['إعلانات', 'عروض', 'كوبونات'],
+                datasets: [{ 
+                    label: 'النشاط', 
+                    data: [40, 25, 15], 
+                    backgroundColor: ['#6366f1', '#10b981', '#f59e0b'],
+                    borderRadius: 8
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+
+    function toggleTheme() {
+        const t = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.body.dataset.theme = t;
+        localStorage.setItem('theme', t);
+    }
+</script>
+</body>
+</html>

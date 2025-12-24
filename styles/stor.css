@@ -1,0 +1,146 @@
+  :root { 
+            --bg: #0f172a;
+             --card: #1e293b;
+              --text: #ffffff; 
+            --accent: #6366f1; 
+            --danger: #ef4444;
+             --warning: #f59e0b; 
+        }
+        [data-theme="light"] { 
+            --bg: #f8fafc; 
+            --card: #ffffff;
+             --text: #1e293b;
+              --accent: #4f46e5; 
+        }
+
+        body { 
+            margin: 0; 
+            background: var(--bg);
+             color: var(--text); 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            transition: 0.3s;
+        }
+
+        .container { 
+          max-width: 1000px;
+           margin: 0 auto; 
+
+        }
+        /* الهيدر وزر العودة */
+        .header-top {
+           display: flex;
+           justify-content: space-between;
+            align-items: center;
+             margin-bottom: 20px;
+             }
+        .btn-back { 
+            background: var(--accent);
+             color: white; 
+             border: none;
+              padding: 15px 35px; 
+            border-radius: 15px;
+             cursor: pointer;
+              font-size: 18px; 
+              font-weight: bold;
+        }
+
+        /* كارت المتجر الرئيسي */
+        .profile-card { 
+            background: var(--card);
+             padding: 25px; 
+             border-radius: 20px; 
+            display: flex;
+             align-items: center;
+              gap: 20px; flex-wrap: wrap;
+            border: 1px solid rgba(255,255,255,0.05);
+             margin-bottom: 20px;
+        }
+        .store-logo {
+          width: 120px;
+           height: 120px; 
+           border-radius: 20px;
+            border: 3px solid var(--accent);
+             object-fit: cover;
+             }
+
+        /* أزرار التحكم - تظهر للأدمن فقط */
+        .admin-controls {
+           display: flex;
+            gap: 10px;
+             margin-top: 15px;
+              flex-wrap: wrap;
+             }
+        .btn-ctrl {
+           padding: 10px 20px;
+            border-radius: 8px;
+             border: none;
+              font-weight: bold;
+               cursor: pointer;
+                transition: 0.2s;
+               }
+        .btn-edit { 
+          background: rgba(99, 102, 241, 0.2);
+           color: var(--accent);
+            border: 1px solid var(--accent);
+           }
+        .btn-block {
+           background: rgba(245, 158, 11, 0.1); 
+           color: var(--warning);
+            border: 1px solid var(--warning);
+           }
+        .btn-delete {
+           background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+             border: 1px solid var(--danger);
+             }
+
+        /* شبكة المعلومات */
+        .info-grid { 
+            display: grid;
+             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 15px;
+             margin-bottom: 30px; 
+        }
+        .info-box {
+           background: var(--card);
+            padding: 20px;
+             border-radius: 15px;
+              border: 1px solid rgba(255,255,255,0.05);
+             }
+        .info-box label {
+           display: block;
+            font-size: 12px;
+             opacity: 0.6;
+              margin-bottom: 5px; 
+            }
+        .info-box span {
+           font-size: 18px;
+            font-weight: bold;
+            color: var(--accent);
+           }
+
+        /* الرسوم البيانية المتجاوبة */
+        .charts-section {
+           display: grid;
+            grid-template-columns: 1fr 1fr;
+             gap: 20px; 
+            }
+        @media (max-width: 800px) {
+           .charts-section { grid-template-columns: 1fr;
+           }
+           }
+        
+        .chart-wrapper { 
+            background: var(--card); 
+            padding: 20px;
+             border-radius: 20px; 
+            position: relative;
+             height: 300px;
+              width: 100%;
+               box-sizing: border-box;
+        }
+
+        canvas {
+           width: 100% !important;
+            height: 100% !important; 
+           }

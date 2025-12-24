@@ -1,0 +1,151 @@
+  /* 1. نظام الألوان والأساسيات */
+      :root { 
+        --sidebar-w: 260px;
+         --accent: #6366f1;
+         }
+        [data-theme="dark"] {
+             --bg: #0f172a;
+              --card: #1e293b;
+               --text: #f1f5f9;
+                --border: rgba(255,255,255,0.08);
+             }
+        [data-theme="light"] { 
+            --bg: #f8fafc;
+             --card: #ffffff; 
+             --text: #1e293b;
+              --border: rgba(0,0,0,0.05);
+             }
+
+        body { 
+            margin: 0; 
+            background: var(--bg);
+             color: var(--text);
+              font-family: 'Segoe UI', sans-serif;
+               display: flex;
+                height: 100vh;
+                 overflow: hidden;
+                 }
+
+        /* 2. السايدبار الموحد والمتجاوب */
+        .sidebar { 
+            width: var(--sidebar-w);
+             background: var(--card);
+              border-left: 1px solid var(--border); 
+            display: flex;
+             flex-direction: column;
+              transition: 0.3s;
+               z-index: 2000;
+        }
+        @media (max-width: 992px) {
+            .sidebar {
+                 position: fixed;
+                  right: calc(-1 * var(--sidebar-w));
+                   height: 100%;
+                 }
+            .sidebar.open {
+                 right: 0; 
+                }
+        }
+
+        .nav-item {
+             padding: 15px 20px; 
+             text-decoration: none;
+              color: var(--text);
+               display: flex; 
+               align-items: center; 
+               gap: 12px;
+                opacity: 0.7;
+             }
+        .nav-item.active {
+             opacity: 1;
+             background: rgba(99, 102, 241, 0.1);
+              color: var(--accent); 
+              border-radius: 10px;
+               margin: 0 10px;
+             }
+
+        /* 3. المحتوى الرئيسي المتجاوب */
+        .main-content {
+             flex: 1;
+              display: flex;
+               flex-direction: column;
+                overflow-y: auto;
+                 position: relative;
+                 }
+        .top-bar {
+             padding: 15px 30px;
+              display: flex;
+               justify-content: space-between;
+                align-items: center;
+                 border-bottom: 1px solid var(--border); 
+                 background: var(--card);
+                 }
+        .page-body {
+             padding: 25px;
+              max-width: 1200px;
+               margin: 0 auto;
+                width: 100%;
+                 box-sizing: border-box;
+                 }
+
+        /* زر الموبايل */
+        .menu-btn {
+             display: none;
+              font-size: 24px;
+               background: none;
+                border: none;
+                 color: var(--text);
+                  cursor: pointer; 
+                }
+        @media (max-width: 992px) {
+             .menu-btn {
+                 display: block;
+                 }
+                 }
+
+        /* 4. كروت التصنيفات المطورة */
+        .grid-cats {
+             display: grid;
+              grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+               gap: 20px;
+             }
+        .cat-card {
+             background: var(--card);
+              padding: 20px;
+               border-radius: 20px;
+                border: 1px solid var(--border);
+                 position: relative;
+                  transition: 0.3s; 
+                }
+        .cat-card:hover {
+             transform: translateY(-5px);
+              border-color: var(--accent);
+             }
+        
+        .cat-icon-box {
+             font-size: 30px; 
+             background: rgba(99, 102, 241, 0.1);
+              padding: 15px;
+               border-radius: 15px; 
+               width: fit-content;
+                margin-bottom: 15px; 
+            }
+        .store-list-box {
+             background: rgba(0,0,0,0.15);
+              padding: 10px;
+               border-radius: 12px;
+                font-size: 13px;
+                 margin-top: 15px;
+                 }
+
+        /* زر الإضافة للأدمن */
+        .admin-only {
+             display: none;
+              background: var(--accent);
+               color: white;
+                border: none;
+                 padding: 10px 20px;
+                  border-radius: 10px;
+                   cursor: pointer; 
+                   font-weight: bold; 
+                }

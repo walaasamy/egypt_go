@@ -1,0 +1,168 @@
+
+        :root {
+           --sidebar-w: 260px;
+            --accent: #6366f1;
+             --success: #10b981;
+              --danger: #ef4444;
+             }
+        [data-theme="dark"] {
+           --bg: #0f172a;
+            --card: #1e293b; 
+            --text: #f1f5f9; 
+            --border: rgba(255,255,255,0.08);
+          }
+        [data-theme="light"] {
+           --bg: #f8fafc; 
+           --card: #ffffff;
+            --text: #1e293b; 
+            --border: rgba(0,0,0,0.05);
+           }
+
+        body {
+           margin: 0;
+            background: var(--bg);
+             color: var(--text);
+              font-family: 'Segoe UI', sans-serif;
+               display: flex;
+                height: 100vh;
+                 overflow: hidden;
+                 }
+
+        /* السايدبار المتجاوب */
+        .sidebar {
+           width: var(--sidebar-w);
+            background: var(--card);
+             border-left: 1px solid var(--border);
+              display: flex;
+               flex-direction: column;
+                transition: 0.3s;
+                 z-index: 2000;
+                 }
+        @media (max-width: 992px) {
+           .sidebar { 
+            position: fixed;
+             right: calc(-1 * var(--sidebar-w));
+              height: 100%; }
+               .sidebar.open { 
+                right: 0; 
+              } 
+            }
+
+        .nav-item {
+           padding: 15px 20px;
+            text-decoration: none;
+             color: var(--text); 
+             display: flex;
+              align-items: center;
+               gap: 12px;
+                opacity: 0.7; 
+              }
+        .nav-item.active {
+           opacity: 1; 
+           background: rgba(99,102,241,0.1);
+           color: var(--accent);
+            border-radius: 12px;
+             margin: 0 10px;
+             }
+
+        .main-content { 
+          flex: 1; 
+          display: flex; 
+          flex-direction: column;
+           overflow-y: auto;
+            padding: 20px; 
+          }
+        
+        /* كروت الإحصائيات */
+        .stats-grid {
+           display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); 
+            gap: 20px;
+             margin-bottom: 30px;
+           }
+        .stat-card { 
+          background: var(--card);
+           padding: 25px;
+            border-radius: 20px;
+             border: 1px solid var(--border);
+              text-align: center;
+               position: relative;
+               }
+        .stat-card::before { 
+          content: "";
+           position: absolute;
+            top: 0;
+             right: 0;
+              width: 5px;
+               height: 100%;
+                background: var(--accent);
+                 border-radius: 0 20px 20px 0; 
+                }
+        .val {
+           font-size: 28px;
+           font-weight: bold;
+            margin-top: 10px;
+           }
+
+        /* منطقة الرسم البياني */
+        .chart-container {
+           background: var(--card);
+            padding: 20px;
+             border-radius: 20px;
+              border: 1px solid var(--border);
+               margin-bottom: 30px;
+                height: 350px;
+               }
+
+        /* الجدول */
+        .table-card {
+           background: var(--card);
+            border-radius: 20px; 
+            border: 1px solid var(--border);
+             overflow-x: auto;
+             }
+        table { width: 100%;
+           border-collapse: collapse;
+            min-width: 700px; 
+          }
+        th, td {
+           padding: 15px;
+           text-align: right; 
+           border-bottom: 1px solid var(--border);
+           }
+        th {
+           background: rgba(0,0,0,0.1); 
+           font-size: 13px; 
+           opacity: 0.8;
+           }
+
+        /* بروفايل المستخدم */
+        .user-nav {
+         padding: 15px;
+          border-top: 1px solid var(--border);
+           display: flex;
+            align-items: center;
+            gap: 10px;
+             margin-top: auto;
+           }
+        .u-avatar {
+           width: 40px; 
+           height: 40px;
+            border-radius: 50%;
+             border: 2px solid var(--accent);
+              object-fit: cover;
+             }
+
+        .menu-btn {
+           display: none;
+            font-size: 24px;
+             background: none;
+              border: none;
+               color: var(--text);
+                cursor: pointer; 
+              }
+        @media (max-width: 992px) {
+           .menu-btn { 
+            display: block;
+           } 
+          }

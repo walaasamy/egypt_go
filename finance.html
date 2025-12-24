@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+         <link rel="stylesheet" href="./styles/finance.css">
+    <title>GoOut | التقارير المالية</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   
+</head>
+<body data-theme="dark">
+
+    <aside class="sidebar" id="sidebar">
+        <div style="padding: 25px; font-size: 22px; font-weight: bold; color: var(--accent);">GoOut Finance</div>
+        <nav style="flex: 1;">
+            <a href="home.html" class="nav-item">🏠 الرئيسية</a>
+            <a href="offers.html" class="nav-item">🎫 العروض</a>
+              <a href="stores.html" class="nav-item">🏪 المتاجر</a>
+            <a href="categories.html" class="nav-item ">📂 التصنيفات</a>
+            <a href="finance.html" class="nav-item active">💰 المالية</a>
+        </nav>
+        <div class="user-nav">
+            <img id="nav-img" src="" class="u-avatar">
+            <div>
+                <div id="nav-name" style="font-size: 13px; font-weight: bold;">...</div>
+                <div id="nav-role" style="font-size: 10px; opacity: 0.6;">مدير النظام</div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+            <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+            <h2 style="margin: 0;">📊 التقارير المالية الحقيقية</h2>
+            <button onclick="toggleTheme()" style="padding:10px 15px; border-radius:10px; cursor:pointer;">🌓</button>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div style="opacity: 0.7;">المبلغ الكلي (المبيعات)</div>
+                <div class="val" id="gross-val">0 ج.م</div>
+            </div>
+            <div class="stat-card" style="--accent: var(--success);">
+                <div style="opacity: 0.7;">صافي الأرباح (15%)</div>
+                <div class="val" id="profit-val" style="color: var(--success);">0 ج.م</div>
+            </div>
+            <div class="stat-card" style="--accent: var(--danger);">
+                <div style="opacity: 0.7;">إجمالي المرتجعات (1%)</div>
+                <div class="val" id="loss-val" style="color: var(--danger);">0 ج.م</div>
+            </div>
+        </div>
+
+        
+        <div class="chart-container">
+            <canvas id="financeChart"></canvas>
+        </div>
+
+        <div class="table-card">
+            <h4 style="padding: 20px; margin: 0; border-bottom: 1px solid var(--border);">📑 تفاصيل فواتير المتاجر</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>المتجر</th>
+                        <th>اسم العرض</th>
+                        <th>مبلغ البيع</th>
+                        <th>عمولة النظام</th>
+                        <th>الحالة</th>
+                    </tr>
+                </thead>
+                <tbody id="finance-table">
+                    </tbody>
+            </table>
+        </div>
+    </main>
+
+<script src="app_hub.js"></script>
+<script>
+    const TOKEN = localStorage.getItem('admin_token');
+    const ROLE = localStorage.getItem('role');
+    const USER = JSON.parse(localStorage.getItem('user_info')) || {};
+
+    window.onload = async () => {
+        // ضبط الثيم والبروفايل
+        document.body.dataset.theme = localStorage.getItem('theme') || 'dark';
+        document.getElementById('nav-name').innerText = USER.name || "زائر";
+        document.getElementById('nav-img').src = USER.picture || USER.image || "https://via.placeholder.com/40";
+
+        // جلب البيانات (API للأدمن أو SHARED_DATA لليوزر)
+        if (ROLE === 'admin' && TOKEN) {
+            fetchRealFinance();
+        } else {
+            processFinance(SHARED_DATA.offers);
+        }
+    };
+
+    async function fetchRealFinance() {
+        try {
+            const res = await fetch("https://gooutegypt.mo-sayed.site/api/admin/finance", {
+                headers: { 'Authorization': `Bearer ${TOKEN}`, 'Accept': 'application/json' }
+            });
+            const result = await res.json();
+            processFinance(result.data || SHARED_DATA.offers);
+        } catch (e) {
+            processFinance(SHARED_DATA.offers);
+        }
+    }
+
+    function processFinance(offers) {
+        let totalGross = 0;
+        let totalProfit = 0;
+        let totalLoss = 0;
+
+        const tableBody = document.getElementById('finance-table');
+        tableBody.innerHTML = offers.map(off => {
+            const price = parseFloat(off.price_after) || 0;
+            const comm = price * 0.15; // ربح 15%
+            const loss = price * 0.01; // خسارة 1%
+            
+            totalGross += price;
+            totalProfit += comm;
+            totalLoss += loss;
+
+            return `
+                <tr>
+                    <td><strong>${off.store_name || "متجر مسجل"}</strong></td>
+                    <td>${off.name}</td>
+                    <td>${price.toLocaleString()} ج.م</td>
+                    <td style="color:var(--success)">+ ${comm.toFixed(2)} ج.م</td>
+                    <td><span style="background:rgba(16,185,129,0.1); color:var(--success); padding:5px 10px; border-radius:8px; font-size:11px;">مكتملة</span></td>
+                </tr>
+            `;
+        }).join('');
+
+        // تحديث الكروت
+        document.getElementById('gross-val').innerText = totalGross.toLocaleString() + " ج.م";
+        document.getElementById('profit-val').innerText = totalProfit.toLocaleString() + " ج.م";
+        document.getElementById('loss-val').innerText = totalLoss.toLocaleString() + " ج.م";
+
+        renderChart(totalGross, totalProfit);
+    }
+
+    function renderChart(gross, profit) {
+        const ctx = document.getElementById('financeChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['الأسبوع 1', 'الأسبوع 2', 'الأسبوع 3', 'الأسبوع 4'],
+                datasets: [
+                    { label: 'المبيعات الكلية', data: [gross*0.1, gross*0.3, gross*0.6, gross], backgroundColor: '#6366f1' },
+                    { label: 'صافي الأرباح', data: [profit*0.1, profit*0.3, profit*0.6, profit], backgroundColor: '#10b981' }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+
+    function toggleTheme() {
+        const t = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.body.dataset.theme = t;
+        localStorage.setItem('theme', t);
+    }
+</script>
+</body>
+</html>

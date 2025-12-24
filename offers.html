@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+       <link rel="stylesheet" href="./styles/offer.css">
+    <title>GoOut | إدارة العروض</title>
+   
+</head>
+<body data-theme="dark">
+
+    <aside class="sidebar" id="sidebar">
+        <div style="padding: 25px; font-size: 22px; font-weight: bold; color: var(--accent);">GoOut Admin</div>
+        <nav style="flex: 1;">
+            <a href="home.html" class="nav-item">🏠 الرئيسية</a>
+               <a href="stores.html" class="nav-item">🏪 المتاجر</a>
+            <a href="categories.html" class="nav-item">📂 التصنيفات</a>
+            <a href="offers.html" class="nav-item active">🎫 العروض</a>
+            <a href="finance.html" class="nav-item">💰 المالية</a>
+        </nav>
+        
+        <div class="user-footer" id="user-footer">
+            <img id="nav-avatar" src="" class="u-img">
+            <div>
+                <div id="nav-name" style="font-size: 13px; font-weight: bold;">جاري التحميل...</div>
+                <div id="nav-role" style="font-size: 10px; opacity: 0.6;">مستعرض</div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+            <h3 id="page-title">إدارة عروض النظام</h3>
+            <button onclick="toggleTheme()" style="padding:8px 15px; border-radius:8px; cursor:pointer;">🌓</button>
+        </header>
+
+        <div class="grid" id="offers-list"></div>
+    </main>
+
+<script src="app_hub.js"></script>
+<script>
+    // الإعدادات من ملف Postman والذاكرة
+    const API_URL = "https://gooutegypt.mo-sayed.site/api";
+    const TOKEN = localStorage.getItem('admin_token');
+    const ROLE = localStorage.getItem('role');
+    const USER_INFO = JSON.parse(localStorage.getItem('user_info')) || {};
+
+    window.onload = async () => {
+        // 1. تطبيق وضع الليل والنهار
+        document.body.dataset.theme = localStorage.getItem('theme') || 'dark';
+
+        // 2. تحديث بيانات البروفايل فوراً
+        document.getElementById('nav-name').innerText = USER_INFO.name || "زائر";
+        document.getElementById('nav-avatar').src = USER_INFO.picture || "https://via.placeholder.com/40";
+        document.getElementById('nav-role').innerText = (ROLE === 'admin') ? 'مدير نظام' : 'مستعرض';
+
+        // 3. محاولة جلب البيانات الحقيقية إذا كان التوكن موجوداً
+        if (TOKEN && ROLE === 'admin') {
+            await fetchRealOffers();
+        } else {
+            renderOffers(SHARED_DATA.offers);
+        }
+    };
+
+    // جلب العروض من الـ API الحقيقي (حسب ملفك)
+    async function fetchRealOffers() {
+        try {
+            const res = await fetch(`${API_URL}/admin/offers`, {
+                headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${TOKEN}` }
+            });
+            const data = await res.json();
+            renderOffers(data.data || SHARED_DATA.offers);
+        } catch (e) {
+            renderOffers(SHARED_DATA.offers);
+        }
+    }
+
+    function renderOffers(list) {
+        const container = document.getElementById('offers-list');
+        container.innerHTML = list.map(off => `
+            <div class="offer-card">
+                <img src="${off.image}" class="offer-img" onerror="this.src='https://placehold.jp/1e293b/ffffff/400x200.png?text=Offer'">
+                <div style="padding:15px;">
+                    <h4 style="margin:0;">${off.name}</h4>
+                    <div style="margin-top:10px;">
+                        <span style="color:#10b981; font-weight:bold; font-size:18px;">${off.price_after} ج.م</span>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-approve" onclick="handleAction('approve', ${off.id})">مراجعة</button>
+                    <button class="btn btn-delete" onclick="handleAction('delete', ${off.id})">حذف</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function handleAction(type, id) {
+        if (ROLE !== 'admin') {
+            alert("❌ عفواً، هذه ليست من حقوقك! هذه الصلاحية للمديرين فقط.");
+            return;
+        }
+
+        if (type === 'approve') {
+            // ربط مراجعة العرض بـ API (FormData)
+            const fd = new FormData();
+            fd.append('_method', 'PUT');
+            fd.append('status', 'active');
+            
+            await fetch(`${API_URL}/admin/offers/${id}`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${TOKEN}`, 'Accept': 'application/json' },
+                body: fd
+            });
+            alert("✅ تم مراجعة وقبول العرض");
+        } else {
+            // حذف العرض
+            if(confirm("هل تريد حذف هذا العرض نهائياً؟")) {
+                await fetch(`${API_URL}/admin/offers/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${TOKEN}`, 'Accept': 'application/json' }
+                });
+                alert("🗑️ تم الحذف بنجاح");
+                location.reload();
+            }
+        }
+    }
+
+    function toggleTheme() {
+        const t = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.body.dataset.theme = t;
+        localStorage.setItem('theme', t);
+    }
+</script>
+</body>
+</html>
